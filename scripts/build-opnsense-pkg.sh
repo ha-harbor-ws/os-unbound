@@ -53,7 +53,7 @@ pkg_from() {
 
 install_deps() {
 	pkg_from OPNsense \
-		openssl35 python313 libevent libsodium expat libnghttp2 \
+		openssl python313 libevent libsodium expat libnghttp2 \
 		fstrm protobuf-c pkgconf git ca_root_nss
 	pkg_from OPNsense-aux \
 		gmake autoconf automake libtool bison swig flex \
@@ -224,7 +224,7 @@ def shlibs(path):
 deps = {
     "libnghttp2": pkg_dep("libnghttp2"),
     "expat": pkg_dep("expat"),
-    "openssl35": pkg_dep("openssl35"),
+    "openssl": pkg_dep("openssl"),
     "libsodium": pkg_dep("libsodium"),
     "python313": pkg_dep("python313"),
     "libevent": pkg_dep("libevent"),
@@ -334,7 +334,7 @@ verify_dnstap() {
 	fi
 	ldd "$bin"
 	if ! ldd "$bin" | grep -q 'libssl.so.17'; then
-		echo "error: unbound must link OPNsense openssl35 (libssl.so.17)" >&2
+		echo "error: unbound must link OPNsense OpenSSL 3.5 (libssl.so.17)" >&2
 		exit 1
 	fi
 	if ! ldd "$bin" | grep -q 'libfstrm'; then
