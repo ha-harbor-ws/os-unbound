@@ -23,6 +23,7 @@ mkdir -p "$WORK" "$STAGE" "$DIST"
 setup_repos() {
 	export ASSUME_ALWAYS_YES=yes IGNORE_OSVERSION=yes
 	mkdir -p /usr/local/etc/pkg/repos
+	# С 26.7.11 сборочные зависимости живут в aux, runtime — в latest.
 	cat > /usr/local/etc/pkg/repos/OPNsense.conf <<EOF
 OPNsense: {
   url: "https://pkg.opnsense.org/\${ABI}/${OPNSENSE_ABI}/latest",
@@ -30,8 +31,13 @@ OPNsense: {
   signature_type: "none",
   enabled: yes
 }
+OPNsense-aux: {
+  url: "https://pkg.opnsense.org/\${ABI}/${OPNSENSE_ABI}/aux",
+  mirror_type: "https",
+  signature_type: "none",
+  enabled: yes
+}
 EOF
-	# swig/flex могут быть только в репозитории FreeBSD
 	if [ -f /etc/pkg/FreeBSD.conf ]; then
 		cp /etc/pkg/FreeBSD.conf /usr/local/etc/pkg/repos/FreeBSD.conf
 	fi
@@ -48,9 +54,10 @@ pkg_from() {
 install_deps() {
 	pkg_from OPNsense \
 		openssl35 python313 libevent libsodium expat libnghttp2 \
-		fstrm protobuf-c pkgconf gmake autoconf automake libtool \
-		bison git ca_root_nss
-	pkg install -y -U -r FreeBSD swig flex || pkg install -y swig flex
+		fstrm protobuf-c pkgconf git ca_root_nss
+	pkg_from OPNsense-aux \
+		gmake autoconf automake libtool bison swig flex \
+		|| pkg install -y -U -r FreeBSD gmake autoconf automake libtool bison swig flex
 	command -v python3.13 >/dev/null && ln -sf /usr/local/bin/python3.13 /usr/local/bin/python3 || true
 }
 
